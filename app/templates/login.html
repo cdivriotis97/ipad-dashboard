@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<form id="login">
+  <h1>Maison</h1>
+  <input id="password" type="password" placeholder="Mot de passe" autocomplete="off" autocapitalize="off">
+  <button type="submit">Ouvrir</button>
+  <p id="error"></p>
+</form>
+<script src="{{ url_for('static', filename='login.js') }}"></script>
+{% endblock %}

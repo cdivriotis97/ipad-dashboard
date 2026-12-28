@@ -1,0 +1,38 @@
+# Secrets: never commit these (this repository is public)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.mobileconfig
+secrets/
+
+# Personal data: calendar, reminders, exports, shortcuts holding the token
+data/
+*.ics
+*.shortcut
+*.har
+*.log
+*.db
+*.sqlite*
+*.bak
+backups/
+
+# Local overrides
+docker-compose.override.yml
+compose.override.yml
+
+# Tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store

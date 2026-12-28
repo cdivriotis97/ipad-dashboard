@@ -1,0 +1,25 @@
+services:
+  dashboard:
+    build: .
+    image: ipad-dashboard:local
+    container_name: ipad-dashboard
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    ports:
+      # Bound to localhost on purpose: only the reverse proxy can reach it.
+      - "127.0.0.1:${HTTP_PORT:-8088}:8000"
+    volumes:
+      - dashboard-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+volumes:
+  dashboard-data:

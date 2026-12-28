@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div id="top">
+  <div id="clock">--:--</div>
+  <div id="date"></div>
+  <div id="now"></div>
+</div>
+<div id="agenda" class="panel"><h2>Agenda</h2><div id="days"></div></div>
+<div id="side">
+  <div id="reminders" class="panel"><h2>Rappels</h2><div id="tasks"></div></div>
+  <div id="weather" class="panel"><h2>Météo</h2><div id="forecast"></div></div>
+  <div id="server" class="panel"><h2>VPS</h2><div id="status"></div></div>
+</div>
+<div id="foot"></div>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}
