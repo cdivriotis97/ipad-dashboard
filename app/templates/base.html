@@ -5,12 +5,23 @@
 <title>Maison</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Maison">
 <meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0b5a93">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+<div id="decor" aria-hidden="true">
+  <div id="sun"></div>
+  <div id="gulls"></div>
+  <div class="sea">
+    <div class="wave wave-back"></div>
+    <div id="boat"></div>
+    <div class="wave wave-mid"></div>
+    <div class="wave wave-front"></div>
+  </div>
+</div>
 {% block body %}{% endblock %}
 </body>
 </html>
