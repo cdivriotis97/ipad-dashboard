@@ -132,6 +132,7 @@ def create_app(config=None):
     def state():
         now = datetime.now(config.timezone)
         saved = store.read()
+        reminders = agenda.visible_reminders(saved.get("reminders", []))
         received, stale = None, True
         if saved.get("received"):
             stamp = datetime.fromisoformat(saved["received"]).astimezone(config.timezone)
@@ -146,8 +147,8 @@ def create_app(config=None):
             received=received,
             stale=stale,
             calendar=agenda.build_calendar(
-                saved.get("events", []), saved.get("reminders", []), now),
-            reminders=agenda.build_reminders(saved.get("reminders", []), now),
+                saved.get("events", []), reminders, now),
+            reminders=agenda.build_reminders(reminders, now),
             weather=weather.get(),
         )
 

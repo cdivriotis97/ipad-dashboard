@@ -15,6 +15,8 @@ TRUE_WORDS = {"1", "true", "yes", "oui"}
 FALSE_WORDS = {"", "0", "false", "no", "non"}
 SHORT_MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.",
                 "août", "sept.", "oct.", "nov.", "déc."]
+# The only reminder list on screen, compared without case, spaces or symbols.
+REMINDER_LIST = "todo"
 MAX_ITEMS = 500
 MAX_TEXT = 200
 COLORS = 6
@@ -81,6 +83,12 @@ def day_label(day, today):
 
 def long_date(day):
     return f"{DAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
+
+
+def visible_reminders(reminders):
+    def key(name):
+        return "".join(char for char in name.lower() if char.isalnum())
+    return [item for item in reminders if key(item["list"]) == REMINDER_LIST]
 
 
 def _entries(events, reminders, now):

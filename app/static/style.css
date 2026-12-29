@@ -66,7 +66,7 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
   border: 3px solid #052b4e; border-radius: 10px; }
 .empty { font-size: 17px; color: #48708f; padding: 4px 0; }
 
-#agenda { position: absolute; top: 108px; bottom: 262px; left: 24px; right: 24px; padding: 6px 8px; }
+#agenda { position: absolute; top: 108px; bottom: 230px; left: 24px; right: 312px; padding: 6px 8px; }
 #agenda h2 { margin: 0 0 0 4px; }
 #agenda .hint { margin-right: 6px; }
 #weekdays { position: absolute; top: 36px; left: 8px; right: 8px; height: 20px; }
@@ -116,29 +116,15 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .color4 { border-left-color: #9a6fe0; }
 .color5 { border-left-color: #17b8c9; }
 
-#side { position: absolute; height: 200px; bottom: 46px; right: 24px; left: 38%; margin-left: 40px; }
-/* One card per reminder list, side by side; always on one row. */
-#lists { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
-.list { position: absolute; top: 0; bottom: 0; left: 0; width: 48.5%; padding: 0; }
-.lists1 .list { width: 100%; }
-.lists2 .list1 { left: 51.5%; }
-.lists3 .list { width: 32%; }
-.lists3 .list1 { left: 34%; }
-.lists3 .list2 { left: 68%; }
-.lists4 .list { width: 23.8%; }
-.lists4 .list1 { left: 25.4%; }
-.lists4 .list2 { left: 50.8%; }
-.lists4 .list3 { left: 76.2%; }
+/* The To Do list: one column on the right, on the full height. */
+#side { position: absolute; top: 108px; bottom: 46px; right: 24px; width: 272px; padding: 0; }
 .list-head { height: 44px; padding: 0 12px 0 14px; line-height: 40px; font-size: 22px; color: #fff;
   background: #1279b8; border-bottom: 4px solid #052b4e; }
 .list-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-count { float: right; min-width: 28px; height: 26px; margin: 7px 0 0 8px; padding: 0 7px; text-align: center;
   font-size: 16px; line-height: 26px; color: #052b4e; background: #fff; border-radius: 13px; }
-.list1 .list-head { background: #0c7d80; }
-.list2 .list-head { background: #4a56b8; }
-.list3 .list-head { background: #48708f; }
-.tasks { position: absolute; top: 48px; bottom: 0; left: 10px; right: 10px; padding-top: 6px; }
-#detail-items, .tasks { overflow-x: hidden; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+#tasks { position: absolute; top: 48px; bottom: 0; left: 10px; right: 10px; padding-top: 6px; }
+#detail-items, #tasks { overflow-x: hidden; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
 /* Fade shown while there is more to scroll to. */
 .has-more:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none;
   background: -webkit-linear-gradient(top, rgba(255,255,255,0), #fff 80%);
@@ -146,20 +132,17 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 /* One reminder = one separate block, with a checkbox and its due date in a pill. */
 .task { position: relative; padding: 4px 8px 4px 38px; margin-bottom: 7px; overflow: hidden;
   background: #d9effc; border: 2px solid #052b4e; border-radius: 11px; }
-.list1 .task { background: #d5f3f0; }
-.list2 .task { background: #e4e6fb; }
-.list3 .task { background: #e6eef4; }
 .task:before { content: ""; position: absolute; left: 9px; top: 5px; width: 19px; height: 19px;
   background: #fff; border: 3px solid #1279b8; border-radius: 6px; }
 .task-title { max-height: 50px; overflow: hidden; font-size: 18px; line-height: 25px; word-wrap: break-word; }
 .task-due { display: inline-block; margin: 1px 0 2px; padding: 0 9px; font-size: 14px; line-height: 22px;
   color: #fff; background: #0b5a93; border-radius: 7px; }
 .task-due:empty { display: none; }
-.list .late { background: #ffe3de; border-color: #a92c1b; }
+#side .late { background: #ffe3de; border-color: #a92c1b; }
 .task.late:before { border-color: #a92c1b; }
 .task.late .task-due { background: #a92c1b; }
 
-#weather { position: absolute; bottom: 46px; height: 200px; left: 24px; width: 38%; z-index: 1; }
+#weather { position: absolute; bottom: 46px; height: 168px; left: 24px; right: 312px; z-index: 1; }
 .hint { float: right; font-size: 13px; line-height: 28px; color: #1279b8; }
 .forecast-day { float: left; width: 14.28%; text-align: center; }
 .forecast-label { font-size: 14px; color: #48708f; }
@@ -180,23 +163,20 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
   #now { padding-top: 6px; }
   .now-temp { font-size: 34px; line-height: 38px; }
   .now-text { font-size: 17px; line-height: 22px; }
-  #agenda { top: 78px; bottom: 218px; }
-  #side, #weather { bottom: 36px; height: 170px; }
-  #weather { padding-top: 6px; }
-  .task { margin-bottom: 5px; }
-  .task-title { font-size: 16px; line-height: 21px; }
-  .task-due { font-size: 13px; line-height: 19px; padding: 0 6px; }
+  #agenda { top: 78px; bottom: 210px; }
+  #side { top: 78px; bottom: 36px; }
+  #weather { bottom: 36px; height: 160px; padding-top: 6px; }
   #foot { height: 26px; line-height: 26px; }
 }
 
-/* Upright iPad: agenda and weather on the full width, lists below. */
+/* Upright iPad: agenda and weather on the full width, To Do below. */
 @media (orientation: portrait) {
   #clock { font-size: 58px; }
   #date { font-size: 32px; }
   .now-temp { font-size: 34px; }
-  #weather { top: 108px; bottom: auto; height: 168px; width: auto; right: 24px; }
-  #agenda { top: 292px; bottom: 290px; }
-  #side { left: 24px; margin: 0; height: 230px; }
+  #weather { top: 108px; bottom: auto; height: 168px; right: 24px; }
+  #agenda { top: 292px; bottom: 290px; right: 24px; }
+  #side { top: auto; left: 24px; width: auto; height: 230px; }
 }
 
 /* ---- Login: a real white card on the ocean ---- */

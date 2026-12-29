@@ -92,6 +92,11 @@ def test_reminder_order_and_late_flag():
         ("Overdue", True), ("Today", False), ("Later", False), ("Undated", False)]
 
 
+def test_only_the_todo_list_is_visible():
+    items, _ = agenda.parse_reminders("|To Do|A\n|TODO ✅|B\n|Courses|C", TZ)
+    assert [item["title"] for item in agenda.visible_reminders(items)] == ["A", "B"]
+
+
 def test_reminders_keep_their_list():
     items, _ = agenda.parse_reminders("|Courses|Milk\n|To Do|Call", TZ)
     rows = agenda.build_reminders(items, NOW)
@@ -110,7 +115,7 @@ def test_state_requires_login(client):
 
 
 def test_push_then_read(client):
-    reply = client.post("/api/push", headers=AUTH, json={"reminders": "|Home|Milk\nbroken"})
+    reply = client.post("/api/push", headers=AUTH, json={"reminders": "|To Do|Milk\nbroken"})
     assert reply.json == {"reminders": {"accepted": 1, "rejected": 1}}
     assert client.post("/api/login", json={"password": PASSWORD}).status_code == 200
     state = client.get("/api/state").json
@@ -119,7 +124,7 @@ def test_push_then_read(client):
 
 
 def test_unreadable_push_keeps_previous_data(client):
-    client.post("/api/push", headers=AUTH, json={"reminders": "|Home|Milk"})
+    client.post("/api/push", headers=AUTH, json={"reminders": "|To Do|Milk"})
     assert client.post("/api/push", headers=AUTH, json={"reminders": "broken"}).status_code == 400
     client.post("/api/login", json={"password": PASSWORD})
     assert len(client.get("/api/state").json["reminders"]) == 1

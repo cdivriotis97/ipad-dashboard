@@ -3,7 +3,6 @@
   'use strict';
   var REFRESH = 30 * 1000;
   var RELOAD = 6 * 60 * 60 * 1000; /* frees memory on old iPads */
-  var MAX_LISTS = 4;
   var IDLE = 60 * 1000;
   var started = new Date().getTime();
   var touched = 0;
@@ -38,7 +37,7 @@
   }
 
   function scrollBoxes() {
-    return [].slice.call(document.querySelectorAll('.tasks'));
+    return [byId('tasks')];
   }
 
   /* Safari 9 can report a page taller than the visible area: use the real height. */
@@ -134,48 +133,16 @@
     });
   }
 
-  /* One group per iPhone list, in alphabetical order so that cards stay in place.
-     The screen has room for four cards: further lists share the last one. */
-  function groupByList(items) {
-    var names = [];
-    var groups = [];
-    items.forEach(function (item) {
-      var name = item.list || 'Rappels';
-      if (names.indexOf(name) === -1) { names.push(name); }
-    });
-    names.sort(function (a, b) { return a.localeCompare(b); });
-    names.forEach(function (name, index) {
-      var shared = names.length > MAX_LISTS && index >= MAX_LISTS - 1;
-      if (!shared || index === MAX_LISTS - 1) {
-        groups.push({ name: shared ? 'Autres' : name, items: [] });
-      }
-    });
-    items.forEach(function (item) {
-      var index = names.indexOf(item.list || 'Rappels');
-      groups[Math.min(index, groups.length - 1)].items.push(item);
-    });
-    return groups.length ? groups : [{ name: 'Rappels', items: [] }];
-  }
-
   function drawReminders(items) {
-    var box = clear('lists');
-    var groups = groupByList(items);
-    box.className = 'lists' + groups.length;
-    groups.forEach(function (group, index) {
-      var card = add(box, 'panel list list' + index);
-      var head = add(card, 'list-head');
-      var tasks = add(card, 'tasks');
-      add(head, 'list-count', group.items.length);
-      add(head, 'list-name', group.name);
-      if (!group.items.length) { add(tasks, 'empty', 'Rien à faire'); }
-      group.items.forEach(function (item) {
-        var row = add(tasks, 'task' + (item.late ? ' late' : ''));
-        add(row, 'task-title', item.title);
-        add(row, 'task-due', item.due);
-      });
-      watchScroll(tasks);
-      markMore(tasks);
+    var box = clear('tasks');
+    byId('todo-count').textContent = items.length;
+    if (!items.length) { add(box, 'empty', 'Rien à faire'); }
+    items.forEach(function (item) {
+      var row = add(box, 'task' + (item.late ? ' late' : ''));
+      add(row, 'task-title', item.title);
+      add(row, 'task-due', item.due);
     });
+    markMore(box);
   }
 
   function drawWeather(weather) {
@@ -237,6 +204,7 @@
   document.addEventListener('touchstart', function () { touched = new Date().getTime(); });
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', resize);
+  watchScroll(byId('tasks'));
   watchScroll(byId('detail-items'));
   byId('detail').addEventListener('click', closeDay);
   ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (name) {
