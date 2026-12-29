@@ -64,10 +64,10 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .panel h2 { display: inline-block; height: 28px; line-height: 22px; padding: 0 12px; margin-bottom: 6px;
   font-size: 15px; font-weight: normal; color: #fff; background: #1279b8;
   border: 3px solid #052b4e; border-radius: 10px; }
-.empty, .more { font-size: 17px; color: #48708f; padding: 4px 0; }
+.empty { font-size: 17px; color: #48708f; padding: 4px 0; }
 
 #agenda { position: absolute; top: 108px; bottom: 234px; left: 24px; width: 38%; }
-#days { position: absolute; top: 48px; bottom: 8px; left: 16px; right: 16px; overflow: hidden; }
+#days { position: absolute; top: 48px; bottom: 4px; left: 16px; right: 16px; }
 .day { margin-bottom: 12px; }
 .day-name { display: inline-block; font-size: 16px; font-weight: normal; color: #052b4e; background: #bfe4fb;
   border: 2px solid #052b4e; border-radius: 10px; padding: 2px 12px; margin-bottom: 6px; }
@@ -100,7 +100,12 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .list1 .list-head { background: #0c7d80; }
 .list2 .list-head { background: #4a56b8; }
 .list3 .list-head { background: #48708f; }
-.tasks { position: absolute; top: 54px; bottom: 4px; left: 10px; right: 10px; overflow: hidden; }
+.tasks { position: absolute; top: 48px; bottom: 0; left: 10px; right: 10px; padding-top: 6px; }
+#days, .tasks { overflow-x: hidden; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+/* Fade shown while there is more to scroll to. */
+.has-more:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none;
+  background: -webkit-linear-gradient(top, rgba(255,255,255,0), #fff 80%);
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 80%); }
 /* One reminder = one separate block, with a checkbox and its due date in a pill. */
 .task { position: relative; padding: 4px 8px 4px 38px; margin-bottom: 7px; overflow: hidden;
   background: #d9effc; border: 2px solid #052b4e; border-radius: 11px; }
@@ -129,6 +134,31 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 #foot { position: absolute; bottom: 0; left: 24px; height: 36px; line-height: 36px; font-size: 14px;
   color: #fff; text-shadow: 0 1px 4px rgba(0,30,60,.6); }
 #foot.late { color: #ffb3a7; }
+
+/* Safari with its bars visible: shorter header and weather, more room for the lists. */
+@media (orientation: landscape) and (max-height: 700px) {
+  #top { height: 74px; line-height: 74px; }
+  #clock { font-size: 60px; }
+  #date { font-size: 36px; }
+  #now { padding-top: 6px; }
+  .now-temp { font-size: 34px; line-height: 38px; }
+  .now-text { font-size: 17px; line-height: 22px; }
+  #agenda, #side { top: 78px; }
+  #agenda { bottom: 214px; }
+  #side, #weather { bottom: 36px; }
+  #weather { height: 160px; padding-top: 6px; }
+  #foot { height: 26px; line-height: 26px; }
+}
+
+/* Upright iPad: agenda and weather on the full width, lists below. */
+@media (orientation: portrait) {
+  #clock { font-size: 58px; }
+  #date { font-size: 32px; }
+  .now-temp { font-size: 34px; }
+  #weather { top: 108px; bottom: auto; width: auto; right: 24px; }
+  #agenda { top: 292px; bottom: 50%; margin-bottom: -76px; width: auto; right: 24px; }
+  #side { top: 50%; left: 24px; margin: 92px 0 0; }
+}
 
 /* ---- Login: a real white card on the ocean ---- */
 #login { position: relative; width: 340px; margin: 90px auto 0; padding: 28px 30px 22px; text-align: center;
