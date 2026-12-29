@@ -9,7 +9,7 @@ from functools import wraps
 from flask import Flask, jsonify, render_template, request, session
 
 from . import agenda, config as configuration
-from .sources import Weather, server_status
+from .sources import Weather
 from .store import Store
 
 MAX_FAILURES = 10
@@ -148,7 +148,6 @@ def create_app(config=None):
             days=agenda.build_days(saved.get("events", []), now),
             reminders=agenda.build_reminders(saved.get("reminders", []), now),
             weather=weather.get(),
-            server=server_status(config.data_dir),
         )
 
     return app

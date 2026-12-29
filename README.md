@@ -1,7 +1,7 @@
 # ipad-dashboard
 
 A wall dashboard for an old iPad (iPad 2, iOS 9, Safari 9): calendar, reminders,
-weather and server status on one screen.
+and a week of weather on one screen.
 
 **No Apple credentials on the server.** An iPhone shortcut sends only the titles
 and dates you select. The iPad only displays a page.

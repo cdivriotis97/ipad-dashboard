@@ -13,13 +13,13 @@
       if (request.status === 200) {
         window.location.reload();
       } else if (request.status === 429) {
-        error.textContent = 'Trop d’essais. Réessaie dans 15 minutes.';
+        error.textContent = 'Too many attempts. Try again in 15 minutes.';
       } else {
-        error.textContent = 'Mot de passe incorrect.';
+        error.textContent = 'Wrong password.';
       }
     };
     request.onerror = function () {
-      error.textContent = 'Serveur injoignable.';
+      error.textContent = 'Server unreachable.';
     };
     request.send(JSON.stringify({ password: document.getElementById('password').value }));
   });

@@ -106,26 +106,17 @@
       add(box, 'empty', 'Météo indisponible');
       return;
     }
-    byId('now').textContent = weather.icon + ' ' + weather.temperature + '° ' + weather.text;
+    byId('now').textContent = '';
+    add(byId('now'), 'now-temp', weather.icon + ' ' + weather.temperature + '°');
+    add(byId('now'), 'now-text', weather.text);
     weather.days.forEach(function (day) {
       var cell = add(box, 'forecast-day');
       add(cell, 'forecast-label', day.label);
       add(cell, 'forecast-icon', day.icon);
-      add(cell, 'forecast-temp', day.max + '° / ' + day.min + '°');
-      add(cell, 'forecast-rain', day.rain === null ? '' : day.rain + ' % pluie');
+      add(cell, 'forecast-temp', day.max + '°');
+      add(cell, 'forecast-min', day.min + '°');
+      add(cell, 'forecast-rain', day.rain === null ? '' : day.rain + ' %');
     });
-  }
-
-  function drawServer(server) {
-    var box = clear('status');
-    [['CPU', server.cpu], ['RAM', server.memory], ['Disque', server.disk]].forEach(function (item) {
-      var cell = add(box, 'gauge' + (item[1] >= 90 ? ' late' : ''));
-      add(cell, 'gauge-label', item[0]);
-      add(cell, 'gauge-value', item[1] + ' %');
-    });
-    var up = add(box, 'gauge');
-    add(up, 'gauge-label', 'Actif');
-    add(up, 'gauge-value', server.uptime);
   }
 
   function draw(state) {
@@ -135,7 +126,6 @@
     drawDays(state.days);
     drawReminders(state.reminders);
     drawWeather(state.weather);
-    drawServer(state.server);
     byId('foot').className = state.stale ? 'late' : '';
     byId('foot').textContent = state.received
       ? 'iPhone : ' + state.received + (state.stale ? ' (données anciennes)' : '')

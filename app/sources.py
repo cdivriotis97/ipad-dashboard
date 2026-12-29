@@ -1,12 +1,10 @@
-"""Weather and server status."""
+"""Weather."""
 import json
 import logging
 import threading
 import time
 import urllib.parse
 import urllib.request
-
-import psutil
 
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 REFRESH_SECONDS = 15 * 60
@@ -43,7 +41,7 @@ class Weather:
             "current": "temperature_2m,weather_code",
             "daily": "weather_code,temperature_2m_max,temperature_2m_min,"
                      "precipitation_probability_max",
-            "forecast_days": 4,
+            "forecast_days": 7,
         })
         self._lock = threading.Lock()
         self._next = 0.0
@@ -85,14 +83,3 @@ class Weather:
             "text": text,
             "days": days,
         }
-
-
-def server_status(path):
-    """/proc is not namespaced for these values, so they describe the VPS."""
-    uptime = int(time.time() - psutil.boot_time())
-    return {
-        "cpu": round(psutil.cpu_percent(interval=None)),
-        "memory": round(psutil.virtual_memory().percent),
-        "disk": round(psutil.disk_usage(path).percent),
-        "uptime": f"{uptime // 86400} j {uptime % 86400 // 3600} h",
-    }

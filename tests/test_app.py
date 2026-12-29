@@ -129,3 +129,20 @@ def test_weather_format():
     assert result["temperature"] == 3 and result["text"] == "Couvert"
     assert [(d["label"], d["max"], d["rain"]) for d in result["days"]] == [
         ("Auj.", 4, 80), ("Sam", 1, None)]
+
+
+def test_weather_covers_a_week():
+    assert "forecast_days=7" in sources.Weather(49.6, 6.1, TZ, "Home")._url
+
+
+def test_login_page_is_english_with_icon(client):
+    page = client.get("/").get_data(as_text=True)
+    assert '<html lang="en">' in page and "Password" in page
+    for name in ("icon-192.png", "apple-touch-icon.png", "favicon-32x32.png"):
+        assert name in page
+        assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_state_has_no_server_status(client):
+    client.post("/api/login", json={"password": PASSWORD})
+    assert "server" not in client.get("/api/state").json
