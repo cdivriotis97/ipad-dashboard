@@ -25,36 +25,61 @@ def client(tmp_path, monkeypatch):
     return create_app(settings(tmp_path)).test_client()
 
 
-def days(text, now=NOW):
-    events, rejected = agenda.parse_events(text, TZ)
+def calendar(events="", reminders=""):
+    parsed, rejected = agenda.parse_events(events, TZ)
+    due, _ = agenda.parse_reminders(reminders, TZ)
     assert rejected == 0
-    return {day["label"]: [(e["time"], e["title"]) for e in day["events"]]
-            for day in agenda.build_days(events, now)}
+    return agenda.build_calendar(parsed, due, NOW)
+
+
+def titles(result):
+    """Day label -> (time, title); NOW is a Friday, so the grid starts on the 11th."""
+    return {day["label"]: [(i["time"], i["title"]) for i in day["items"]]
+            for week in result["weeks"] for day in week["days"] if day["items"]}
+
+
+def test_calendar_starts_on_monday():
+    result = calendar()
+    numbers = [day["number"] for week in result["weeks"] for day in week["days"]]
+    assert numbers == [str(n) for n in range(11, 25)]
+    assert [d["number"] for d in result["weeks"][0]["days"] if d["today"]] == ["15"]
+    assert result["title"] == "Janvier"
 
 
 def test_title_may_contain_separator():
-    assert days("2027-01-15T13:00:00+01:00|2027-01-15T14:00:00+01:00|Non|Home|A | B") == {
+    assert titles(calendar(
+        "2027-01-15T13:00:00+01:00|2027-01-15T14:00:00+01:00|Non|Home|A | B")) == {
         "Aujourd'hui": [("13:00", "A | B")]}
 
 
 def test_midnight_end_does_not_spill_over():
-    assert "Demain" not in days(
-        "2027-01-15T19:00:00+01:00|2027-01-16T00:00:00+01:00|No|Home|Dinner")
-
-
-def test_multi_day_all_day_event():
-    result = days("2027-01-14T00:00:00+01:00|2027-01-16T23:59:59+01:00|Oui|Home|Trip")
-    assert result == {"Aujourd'hui": [("Journée", "Trip")], "Demain": [("Journée", "Trip")]}
-
-
-def test_finished_event_is_hidden():
-    assert days("2027-01-15T08:00:00+01:00|2027-01-15T09:00:00+01:00|No|Home|Past") == {
-        "Aujourd'hui": []}
+    result = calendar("2027-01-15T19:00:00+01:00|2027-01-16T00:00:00+01:00|No|Home|Dinner")
+    assert list(titles(result)) == ["Aujourd'hui"]
+    assert result["weeks"][0]["bars"] == []
 
 
 def test_utc_is_converted():
-    assert days("2027-01-15T13:00:00Z|2027-01-15T14:00:00Z|No|Home|Call") == {
+    assert titles(calendar("2027-01-15T13:00:00Z|2027-01-15T14:00:00Z|No|Home|Call")) == {
         "Aujourd'hui": [("14:00", "Call")]}
+
+
+def test_bar_is_cut_at_the_end_of_the_week():
+    result = calendar("2027-01-14T00:00:00+01:00|2027-01-19T23:59:59+01:00|Oui|Home|Trip")
+    spans = [[(b["start"], b["span"]) for b in week["bars"]] for week in result["weeks"]]
+    assert spans == [[(3, 4)], [(0, 2)]]
+
+
+def test_overlapping_bars_use_separate_lanes():
+    bars = calendar(
+        "2027-01-11T00:00:00+01:00|2027-01-13T23:59:59+01:00|Oui|Home|A\n"
+        "2027-01-12T00:00:00+01:00|2027-01-12T23:59:59+01:00|Oui|Home|B\n"
+        "2027-01-14T00:00:00+01:00|2027-01-14T23:59:59+01:00|Oui|Home|C")["weeks"][0]["bars"]
+    assert {b["title"]: b["lane"] for b in bars} == {"A": 0, "B": 1, "C": 0}
+
+
+def test_only_dated_reminders_are_in_the_calendar():
+    assert titles(calendar(reminders="2027-01-16T08:00:00+01:00|Home|Bins\n|Home|Someday")) == {
+        "Demain": [("08:00", "Bins")]}
 
 
 def test_reminder_order_and_late_flag():

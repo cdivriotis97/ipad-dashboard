@@ -64,13 +64,46 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .panel h2 { display: inline-block; height: 28px; line-height: 22px; padding: 0 12px; margin-bottom: 6px;
   font-size: 15px; font-weight: normal; color: #fff; background: #1279b8;
   border: 3px solid #052b4e; border-radius: 10px; }
-.empty, .more { font-size: 17px; color: #48708f; padding: 4px 0; }
+.empty { font-size: 17px; color: #48708f; padding: 4px 0; }
 
-#agenda { position: absolute; top: 108px; bottom: 234px; left: 24px; width: 38%; }
-#days { position: absolute; top: 48px; bottom: 8px; left: 16px; right: 16px; overflow: hidden; }
-.day { margin-bottom: 12px; }
-.day-name { display: inline-block; font-size: 16px; font-weight: normal; color: #052b4e; background: #bfe4fb;
-  border: 2px solid #052b4e; border-radius: 10px; padding: 2px 12px; margin-bottom: 6px; }
+#agenda { position: absolute; top: 108px; bottom: 262px; left: 24px; right: 24px; padding: 6px 8px; }
+#agenda h2 { margin: 0 0 0 4px; }
+#agenda .hint { margin-right: 6px; }
+#weekdays { position: absolute; top: 36px; left: 8px; right: 8px; height: 20px; }
+.weekday { float: left; width: 14.2857%; text-align: center; font-size: 14px; line-height: 20px; color: #48708f; }
+#weeks { position: absolute; top: 56px; bottom: 4px; left: 8px; right: 8px; }
+.week { position: relative; height: 50%; border-top: 2px solid #bfd9ea; }
+.cal-day { position: relative; float: left; width: 14.2857%; height: 100%; cursor: pointer; }
+.cal-number { height: 28px; padding-top: 2px; text-align: center; font-size: 19px; line-height: 24px; }
+.weekend .cal-number { color: #48708f; }
+.today .cal-number { width: 32px; height: 26px; margin: 2px auto 0; padding: 0; line-height: 26px; color: #fff;
+  background: #d43d2a; border-radius: 13px; }
+.past { opacity: .5; }
+.cal-rows { position: absolute; bottom: 2px; left: 2px; right: 2px; overflow: hidden; }
+.cal-item { margin-bottom: 3px; padding: 1px 4px; overflow: hidden; background: #e3f2fc;
+  border-left: 5px solid; border-radius: 5px; }
+.cal-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; line-height: 18px; }
+.cal-time { font-size: 13px; line-height: 15px; color: #0b5a93; }
+.cal-item.reminder { background: #edf0f3; border-left: 0; }
+.cal-item.reminder:before { content: ""; float: left; width: 11px; height: 11px; margin: 4px 5px 0 0;
+  border: 2px solid #1279b8; border-radius: 50%; }
+.cal-more { font-size: 13px; line-height: 16px; text-align: center; color: #0b5a93; }
+.cal-bar { position: absolute; height: 21px; padding: 0 8px; overflow: hidden; white-space: nowrap;
+  text-overflow: ellipsis; font-size: 14px; line-height: 21px; color: #fff; border: 0 solid #fff;
+  border-width: 0 2px; border-radius: 11px; background: #1a75b0; pointer-events: none; }
+.cal-bar.color1 { background: #0f7d5c; }
+.cal-bar.color2 { background: #96600a; }
+.cal-bar.color3 { background: #b83c2c; }
+.cal-bar.color4 { background: #7346bd; }
+.cal-bar.color5 { background: #0c7683; }
+
+/* Full list of one day, opened by a tap. */
+#detail { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; background: rgba(5,43,78,.6); }
+#detail.open { display: block; }
+#detail .panel { position: absolute; top: 12%; bottom: 12%; left: 50%; width: 520px; margin-left: -260px; }
+#detail-close { float: right; font-size: 17px; line-height: 28px; color: #1279b8; }
+#detail-items { position: absolute; top: 48px; bottom: 4px; left: 16px; right: 16px; }
+.event.reminder { border-left-color: #48708f; }
 /* The coloured left edge is the calendar, the rest of the box is neutral. */
 .event { position: relative; padding: 5px 8px 5px 88px; margin-bottom: 6px; background: #eef7fd;
   border: 2px solid #052b4e; border-left-width: 10px; border-radius: 10px; }
@@ -83,15 +116,19 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .color4 { border-left-color: #9a6fe0; }
 .color5 { border-left-color: #17b8c9; }
 
-#side { position: absolute; top: 108px; bottom: 46px; right: 24px; left: 38%; margin-left: 44px; }
-/* One card per reminder list: side by side, then on two rows from three lists. */
+#side { position: absolute; height: 200px; bottom: 46px; right: 24px; left: 38%; margin-left: 40px; }
+/* One card per reminder list, side by side; always on one row. */
 #lists { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
 .list { position: absolute; top: 0; bottom: 0; left: 0; width: 48.5%; padding: 0; }
 .lists1 .list { width: 100%; }
-.list1, .list3 { left: 51.5%; }
-.lists3 .list1, .lists4 .list0, .lists4 .list1 { bottom: 51.7%; }
-.lists3 .list2 { left: 51.5%; top: 51.7%; }
-.lists4 .list2, .lists4 .list3 { top: 51.7%; }
+.lists2 .list1 { left: 51.5%; }
+.lists3 .list { width: 32%; }
+.lists3 .list1 { left: 34%; }
+.lists3 .list2 { left: 68%; }
+.lists4 .list { width: 23.8%; }
+.lists4 .list1 { left: 25.4%; }
+.lists4 .list2 { left: 50.8%; }
+.lists4 .list3 { left: 76.2%; }
 .list-head { height: 44px; padding: 0 12px 0 14px; line-height: 40px; font-size: 22px; color: #fff;
   background: #1279b8; border-bottom: 4px solid #052b4e; }
 .list-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -100,7 +137,12 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .list1 .list-head { background: #0c7d80; }
 .list2 .list-head { background: #4a56b8; }
 .list3 .list-head { background: #48708f; }
-.tasks { position: absolute; top: 54px; bottom: 4px; left: 10px; right: 10px; overflow: hidden; }
+.tasks { position: absolute; top: 48px; bottom: 0; left: 10px; right: 10px; padding-top: 6px; }
+#detail-items, .tasks { overflow-x: hidden; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+/* Fade shown while there is more to scroll to. */
+.has-more:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none;
+  background: -webkit-linear-gradient(top, rgba(255,255,255,0), #fff 80%);
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 80%); }
 /* One reminder = one separate block, with a checkbox and its due date in a pill. */
 .task { position: relative; padding: 4px 8px 4px 38px; margin-bottom: 7px; overflow: hidden;
   background: #d9effc; border: 2px solid #052b4e; border-radius: 11px; }
@@ -117,7 +159,7 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 .task.late:before { border-color: #a92c1b; }
 .task.late .task-due { background: #a92c1b; }
 
-#weather { position: absolute; bottom: 46px; height: 168px; left: 24px; width: 38%; z-index: 1; }
+#weather { position: absolute; bottom: 46px; height: 200px; left: 24px; width: 38%; z-index: 1; }
 .hint { float: right; font-size: 13px; line-height: 28px; color: #1279b8; }
 .forecast-day { float: left; width: 14.28%; text-align: center; }
 .forecast-label { font-size: 14px; color: #48708f; }
@@ -129,6 +171,33 @@ body.night .wave, body.night #boat, body.night #gulls { -webkit-animation: none;
 #foot { position: absolute; bottom: 0; left: 24px; height: 36px; line-height: 36px; font-size: 14px;
   color: #fff; text-shadow: 0 1px 4px rgba(0,30,60,.6); }
 #foot.late { color: #ffb3a7; }
+
+/* Safari with its bars visible: shorter header and weather, more room for the lists. */
+@media (orientation: landscape) and (max-height: 700px) {
+  #top { height: 74px; line-height: 74px; }
+  #clock { font-size: 60px; }
+  #date { font-size: 36px; }
+  #now { padding-top: 6px; }
+  .now-temp { font-size: 34px; line-height: 38px; }
+  .now-text { font-size: 17px; line-height: 22px; }
+  #agenda { top: 78px; bottom: 218px; }
+  #side, #weather { bottom: 36px; height: 170px; }
+  #weather { padding-top: 6px; }
+  .task { margin-bottom: 5px; }
+  .task-title { font-size: 16px; line-height: 21px; }
+  .task-due { font-size: 13px; line-height: 19px; padding: 0 6px; }
+  #foot { height: 26px; line-height: 26px; }
+}
+
+/* Upright iPad: agenda and weather on the full width, lists below. */
+@media (orientation: portrait) {
+  #clock { font-size: 58px; }
+  #date { font-size: 32px; }
+  .now-temp { font-size: 34px; }
+  #weather { top: 108px; bottom: auto; height: 168px; width: auto; right: 24px; }
+  #agenda { top: 292px; bottom: 290px; }
+  #side { left: 24px; margin: 0; height: 230px; }
+}
 
 /* ---- Login: a real white card on the ocean ---- */
 #login { position: relative; width: 340px; margin: 90px auto 0; padding: 28px 30px 22px; text-align: center;

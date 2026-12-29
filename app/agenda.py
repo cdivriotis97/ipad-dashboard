@@ -83,39 +83,84 @@ def long_date(day):
     return f"{DAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
 
 
-def build_days(events, now, count=7):
-    """Group events by day, for today and the following days."""
-    today, tz = now.date(), now.tzinfo
-    days = []
-    for offset in range(count):
-        day = today + timedelta(days=offset)
-        rows = []
-        for event in events:
-            start, end = _date(event["start"], tz), _date(event["end"], tz)
-            last = end.date()
-            # An event that ends at midnight does not occupy the next day.
-            if end > start and end.time() == time(0):
-                last -= timedelta(days=1)
-            if not start.date() <= day <= last:
-                continue
-            if not event["all_day"] and start < end <= now:
-                continue
-            if event["all_day"]:
-                label, order = "Journée", ""
-            elif start.date() < day:
-                label, order = "Suite", ""
-            else:
-                label = order = start.strftime("%H:%M")
-            rows.append({
-                "time": label,
-                "title": event["title"],
-                "color": crc32(event["calendar"].encode()) % COLORS,
-                "_order": (order, event["title"]),
-            })
-        rows.sort(key=lambda row: row.pop("_order"))
-        if rows or offset == 0:
-            days.append({"label": day_label(day, today), "events": rows})
-    return days
+def _entries(events, reminders, now):
+    """Events and dated reminders in one shape, with their first and last day."""
+    tz = now.tzinfo
+    for event in events:
+        start, end = _date(event["start"], tz), _date(event["end"], tz)
+        last = end.date()
+        # An event that ends at midnight does not occupy the next day.
+        if end > start and end.time() == time(0):
+            last -= timedelta(days=1)
+        yield {
+            "first": start.date(),
+            "last": last,
+            # Bars are drawn across the days, like on the iPhone.
+            "bar": event["all_day"] or last > start.date(),
+            "time": "" if event["all_day"] else start.strftime("%H:%M"),
+            "title": event["title"],
+            "color": crc32(event["calendar"].encode()) % COLORS,
+            "kind": "event",
+        }
+    for item in reminders:
+        if not item["due"]:
+            continue
+        due = _date(item["due"], tz)
+        yield {
+            "first": due.date(),
+            "last": due.date(),
+            "bar": False,
+            "time": "" if due.time() == time(0) else due.strftime("%H:%M"),
+            "title": item["title"],
+            "color": 0,
+            "kind": "reminder",
+        }
+
+
+def _week_bars(entries, monday):
+    """Place the bars of a week on lanes so that they never overlap."""
+    bars, lanes = [], []
+    for entry in entries:
+        start = max((entry["first"] - monday).days, 0)
+        end = min((entry["last"] - monday).days, 6)
+        if not entry["bar"] or start > end:
+            continue
+        lane = next((i for i, busy in enumerate(lanes) if busy < start), len(lanes))
+        if lane == len(lanes):
+            lanes.append(end)
+        else:
+            lanes[lane] = end
+        bars.append({"title": entry["title"], "color": entry["color"],
+                     "start": start, "span": end - start + 1, "lane": lane})
+    return bars
+
+
+def build_calendar(events, reminders, now, count=2):
+    """Whole weeks from Monday, starting with the current one."""
+    today = now.date()
+    first = today - timedelta(days=today.weekday())
+    entries = sorted(_entries(events, reminders, now), key=lambda entry: (
+        not entry["bar"], entry["first"], -entry["last"].toordinal(),
+        entry["time"], entry["title"]))
+    weeks = []
+    for index in range(count):
+        monday = first + timedelta(weeks=index)
+        days = []
+        for offset in range(7):
+            day = monday + timedelta(days=offset)
+            items = [{key: entry[key] for key in ("time", "title", "color", "kind", "bar")}
+                     for entry in entries if entry["first"] <= day <= entry["last"]]
+            number = str(day.day)
+            if day.day == 1:
+                number += f" {SHORT_MONTHS[day.month - 1]}"
+            days.append({"number": number, "label": day_label(day, today),
+                         "today": day == today, "past": day < today, "items": items})
+        weeks.append({"days": days, "bars": _week_bars(entries, monday)})
+    end = first + timedelta(weeks=count, days=-1)
+    title = MONTHS[first.month - 1].capitalize()
+    if end.month != first.month:
+        title += f" – {MONTHS[end.month - 1]}"
+    return {"title": title, "weeks": weeks}
 
 
 def build_reminders(reminders, now):

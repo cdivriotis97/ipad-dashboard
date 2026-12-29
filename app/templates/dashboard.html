@@ -5,11 +5,13 @@
   <div id="date"></div>
   <div id="now"></div>
 </div>
-<div id="agenda" class="panel"><h2>Agenda</h2><div id="days"></div></div>
+<div id="agenda" class="panel"><h2 id="month">Agenda</h2><span class="hint">touche un jour pour le détail</span>
+  <div id="weekdays"></div><div id="weeks"></div></div>
 <div id="weather" class="panel"><h2>Météo</h2><span class="hint">pluie en %</span><div id="forecast"></div></div>
 <div id="side">
   <div id="lists"></div>
 </div>
+<div id="detail"><div class="panel"><h2 id="detail-title"></h2><div id="detail-close">Fermer</div><div id="detail-items"></div></div></div>
 <div id="foot"></div>
 <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
 {% endblock %}
