@@ -3,6 +3,7 @@
   'use strict';
   var REFRESH = 30 * 1000;
   var RELOAD = 6 * 60 * 60 * 1000; /* frees memory on old iPads */
+  var MAX_LISTS = 4;
   var started = new Date().getTime();
 
   function byId(id) { return document.getElementById(id); }
@@ -55,15 +56,47 @@
     fit(box, '.event');
   }
 
-  function drawReminders(items) {
-    var box = clear('tasks');
-    if (!items.length) { add(box, 'empty', 'Rien à faire'); }
+  /* One group per iPhone list, in alphabetical order so that cards stay in place.
+     The screen has room for four cards: further lists share the last one. */
+  function groupByList(items) {
+    var names = [];
+    var groups = [];
     items.forEach(function (item) {
-      var row = add(box, 'task' + (item.late ? ' late' : ''));
-      add(row, 'task-due', item.due);
-      add(row, 'task-title', item.title);
+      var name = item.list || 'Rappels';
+      if (names.indexOf(name) === -1) { names.push(name); }
     });
-    fit(box, '.task');
+    names.sort(function (a, b) { return a.localeCompare(b); });
+    names.forEach(function (name, index) {
+      var shared = names.length > MAX_LISTS && index >= MAX_LISTS - 1;
+      if (!shared || index === MAX_LISTS - 1) {
+        groups.push({ name: shared ? 'Autres' : name, items: [] });
+      }
+    });
+    items.forEach(function (item) {
+      var index = names.indexOf(item.list || 'Rappels');
+      groups[Math.min(index, groups.length - 1)].items.push(item);
+    });
+    return groups.length ? groups : [{ name: 'Rappels', items: [] }];
+  }
+
+  function drawReminders(items) {
+    var box = clear('lists');
+    var groups = groupByList(items);
+    box.className = 'lists' + groups.length;
+    groups.forEach(function (group, index) {
+      var card = add(box, 'panel list list' + index);
+      var head = add(card, 'list-head');
+      var tasks = add(card, 'tasks');
+      add(head, 'list-count', group.items.length);
+      add(head, 'list-name', group.name);
+      if (!group.items.length) { add(tasks, 'empty', 'Rien à faire'); }
+      group.items.forEach(function (item) {
+        var row = add(tasks, 'task' + (item.late ? ' late' : ''));
+        add(row, 'task-title', item.title);
+        add(row, 'task-due', item.due);
+      });
+      fit(tasks, '.task');
+    });
   }
 
   function drawWeather(weather) {

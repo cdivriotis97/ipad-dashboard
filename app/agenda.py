@@ -134,6 +134,7 @@ def build_reminders(reminders, now):
                 label += due.strftime(" %H:%M")
         rows.append((due is None, due.timestamp() if due else 0, item["title"], {
             "title": item["title"],
+            "list": item.get("list", ""),
             "due": label,
             "late": bool(due and due < now and not (
                 due.time() == time(0) and due.date() == now.date())),

@@ -67,6 +67,12 @@ def test_reminder_order_and_late_flag():
         ("Overdue", True), ("Today", False), ("Later", False), ("Undated", False)]
 
 
+def test_reminders_keep_their_list():
+    items, _ = agenda.parse_reminders("|Courses|Milk\n|To Do|Call", TZ)
+    rows = agenda.build_reminders(items, NOW)
+    assert {r["title"]: r["list"] for r in rows} == {"Milk": "Courses", "Call": "To Do"}
+
+
 def test_push_requires_token(client):
     assert client.post("/api/push", json={"events": ""}).status_code == 401
     assert client.post("/api/push", json={"events": ""},
