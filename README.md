@@ -70,7 +70,7 @@ Labels are those of a French iPhone and may vary slightly between iOS versions.
 In **Raccourcis**, create a shortcut:
 
 1. **Rechercher des événements de calendrier**: start date within the next
-   7 days, and only the calendars to display.
+   21 days (the screen shows two weeks), and only the calendars to display.
 2. **Répéter avec chaque élément** over the result, containing one **Texte** action:
    `Début|Fin|Toute la journée|Calendrier|Titre`
    Each field is a property of *Élément répété*. Tap the two dates and choose the

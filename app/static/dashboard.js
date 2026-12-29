@@ -8,6 +8,7 @@
   var started = new Date().getTime();
   var touched = 0;
   var shown = {};
+  var latest = null;
 
   function byId(id) { return document.getElementById(id); }
 
@@ -37,7 +38,7 @@
   }
 
   function scrollBoxes() {
-    return [byId('days')].concat([].slice.call(document.querySelectorAll('.tasks')));
+    return [].slice.call(document.querySelectorAll('.tasks'));
   }
 
   /* Safari 9 can report a page taller than the visible area: use the real height. */
@@ -45,12 +46,14 @@
     document.body.style.height = window.innerHeight + 'px';
     window.scrollTo(0, 0);
     scrollBoxes().forEach(markMore);
+    if (latest) { drawCalendar(latest); }
   }
 
   /* Back to the top when nobody is using the screen. */
   function rewind() {
     if (new Date().getTime() - touched < IDLE) { return; }
     scrollBoxes().forEach(function (box) { box.scrollTop = 0; markMore(box); });
+    closeDay();
   }
 
   /* Redraw only what changed, so that a refresh does not move the scroll. */
@@ -61,19 +64,74 @@
     shown[name] = text;
   }
 
-  function drawDays(days) {
-    var box = clear('days');
-    days.forEach(function (day) {
-      var group = add(box, 'day');
-      add(group, 'day-name', day.label);
-      if (!day.events.length) { add(group, 'empty', 'Rien de prévu'); }
-      day.events.forEach(function (event) {
-        var row = add(group, 'event color' + event.color);
-        add(row, 'event-time', event.time);
-        add(row, 'event-title', event.title);
+  /* Hide the rows that do not fit in a day; a tap on the day shows them all. */
+  function fitDay(rows, items) {
+    var hidden = 0;
+    var more;
+    var i;
+    if (rows.scrollHeight <= rows.clientHeight) { return; }
+    more = add(rows, 'cal-more', '');
+    for (i = items.length - 1; i >= 0 && rows.scrollHeight > rows.clientHeight; i -= 1) {
+      rows.removeChild(items[i]);
+      hidden += 1;
+      more.textContent = '+ ' + hidden;
+    }
+  }
+
+  function openDay(day) {
+    var box = clear('detail-items');
+    byId('detail-title').textContent = day.label;
+    if (!day.items.length) { add(box, 'empty', 'Rien de prévu'); }
+    day.items.forEach(function (item) {
+      var row = add(box, 'event color' + item.color + ' ' + item.kind);
+      add(row, 'event-time', item.time || 'Journée');
+      add(row, 'event-title', item.title);
+    });
+    box.scrollTop = 0;
+    byId('detail').className = 'open';
+    markMore(box);
+  }
+
+  function closeDay() { byId('detail').className = ''; }
+
+  function drawCalendar(calendar) {
+    var box = clear('weeks');
+    var laneHeight = 24;
+    byId('month').textContent = calendar.title;
+    calendar.weeks.forEach(function (week) {
+      var line = add(box, 'week');
+      week.days.forEach(function (day, index) {
+        var cell = add(line, 'cal-day' + (day.today ? ' today' : '') + (day.past ? ' past' : '')
+          + (index > 4 ? ' weekend' : ''));
+        var rows;
+        var nodes = [];
+        var lanes = 0;
+        add(cell, 'cal-number', day.number);
+        rows = add(cell, 'cal-rows');
+        week.bars.forEach(function (bar) {
+          if (index >= bar.start && index < bar.start + bar.span) {
+            lanes = Math.max(lanes, bar.lane + 1);
+          }
+        });
+        rows.style.top = (30 + lanes * laneHeight) + 'px';
+        day.items.forEach(function (item) {
+          var row;
+          if (item.bar) { return; }
+          row = add(rows, 'cal-item color' + item.color + (item.kind === 'reminder' ? ' reminder' : ''));
+          add(row, 'cal-title', item.title);
+          if (item.time && item.kind === 'event') { add(row, 'cal-time', item.time); }
+          nodes.push(row);
+        });
+        fitDay(rows, nodes);
+        cell.addEventListener('click', function () { openDay(day); });
+      });
+      week.bars.forEach(function (bar) {
+        var node = add(line, 'cal-bar color' + bar.color, bar.title);
+        node.style.left = (bar.start * 100 / 7) + '%';
+        node.style.width = (bar.span * 100 / 7) + '%';
+        node.style.top = (30 + bar.lane * laneHeight) + 'px';
       });
     });
-    markMore(box);
   }
 
   /* One group per iPhone list, in alphabetical order so that cards stay in place.
@@ -144,7 +202,8 @@
     document.body.className = state.night ? 'night' : '';
     byId('clock').textContent = state.time;
     byId('date').textContent = state.date;
-    update('days', state.days, drawDays);
+    latest = state.calendar;
+    update('calendar', state.calendar, drawCalendar);
     update('reminders', state.reminders, drawReminders);
     rewind();
     drawWeather(state.weather);
@@ -178,7 +237,11 @@
   document.addEventListener('touchstart', function () { touched = new Date().getTime(); });
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', resize);
-  watchScroll(byId('days'));
+  watchScroll(byId('detail-items'));
+  byId('detail').addEventListener('click', closeDay);
+  ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(function (name) {
+    add(byId('weekdays'), 'weekday', name);
+  });
   resize();
   refresh();
   window.setInterval(refresh, REFRESH);

@@ -145,7 +145,8 @@ def create_app(config=None):
             night=now.hour >= 22 or now.hour < 7,
             received=received,
             stale=stale,
-            days=agenda.build_days(saved.get("events", []), now),
+            calendar=agenda.build_calendar(
+                saved.get("events", []), saved.get("reminders", []), now),
             reminders=agenda.build_reminders(saved.get("reminders", []), now),
             weather=weather.get(),
         )
